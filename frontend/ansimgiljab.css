@@ -1225,3 +1225,13 @@ ol li.current {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* KB 신청 단계 화면 예시 사진 */
+.step-img {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  margin: 10px 0 18px;
+  border: 1px solid #e5e8ec;
+  border-radius: 14px;
+}

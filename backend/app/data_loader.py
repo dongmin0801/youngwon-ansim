@@ -1,5 +1,6 @@
 """검수된 JSON 데이터를 읽어 검증한다. 금융 정보는 이 데이터에서만 나온다."""
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -9,6 +10,7 @@ SERVICE_KEYS = {
     "verified_at",
 }
 STEP_KEYS = {"no", "instruction", "screen_hint", "key_texts"}
+_IMAGE_PATH = re.compile(r"[a-z0-9_/]+\.webp")  # 프론트 assets 안의 상대 경로만 허용
 KINDS = {"prevent", "check", "both", "emergency"}
 VERIFY_STATUSES = {"확인됨", "확인 필요"}
 
@@ -79,6 +81,9 @@ def load_data(data_dir: Path) -> AppData:
         for step in guide["steps"]:
             if STEP_KEYS - set(step):
                 raise ValueError(f"guide {path.name} step missing keys")
+            image = step.get("image")
+            if image is not None and (not _IMAGE_PATH.fullmatch(image) or ".." in image):
+                raise ValueError(f"guide {path.name} step {step.get('no')} has an unsafe image path")
         guides[(guide["bank"], guide["service_id"])] = guide
 
     return AppData(

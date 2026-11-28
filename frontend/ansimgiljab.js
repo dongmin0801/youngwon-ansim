@@ -128,8 +128,8 @@ const V = {
     const g = bank ? await api.guide(id, bank) : null;
     const shot = st.shot[id];
     const steps = g
-      ? `<h2>${esc(bank)} 앱에서 신청하는 방법</h2><ol>${g.steps
-          .map((x) => `<li${shot && shot.step_no == x.no ? ' class="current" aria-current="step"' : ""}>${shot && shot.step_no == x.no ? "<b>지금 여기 · </b>" : ""}${esc(x.instruction)}</li>`)
+      ? `<h2>${esc(bank)} 앱에서 신청하는 방법</h2>${g.steps.some((x) => x.image) ? '<p class="mute">화면은 실제 앱을 캡처한 예시예요. 앱이 업데이트되면 달라질 수 있어요.</p>' : ""}<ol>${g.steps
+          .map((x) => `<li${shot && shot.step_no == x.no ? ' class="current" aria-current="step"' : ""}>${shot && shot.step_no == x.no ? "<b>지금 여기 · </b>" : ""}${esc(x.instruction)}${x.image ? `<img class="step-img" src="./assets/${esc(x.image)}" alt="${x.no}단계 화면 예시" loading="lazy">` : ""}</li>`)
           .join("")}</ol>${g.tips && g.tips.length ? `<div class="note"><ul>${g.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}<label class="upload-card" for="shot"><span class="upload-icon" aria-hidden="true">＋</span><b>막혔다면 지금 화면을 올려 보세요</b><span class="mute">몇 번째 단계인지 알려드려요</span></label><input id="shot" type="file" accept="${FILE_TYPES}" class="vh" data-svc="${esc(id)}" data-bank="${esc(bank)}">${shot ? `<div class="card"><b>${shot.step_no ? `지금 ${shot.step_no}단계예요` : "단계를 확인하지 못했어요"} ${demoTag(shot)}</b><p>${esc(shot.instruction)}</p></div>` : ""}`
       : `<h2>신청하는 곳</h2><ul>${s.apply_where.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>`;
     return `${hd(s.name, "reco")}<main>${s.verify_status !== "확인됨" ? '<span class="tag">공식 확인 필요</span>' : ""}<h2>무엇을 해 주나요</h2><p>${esc(s.blocks)}</p><h2>알아둘 점</h2>${s.downsides.map((d) => `<p class="note">${esc(d)}</p>`).join("")}<p class="mute">해제: ${esc(s.how_to_release)}</p>${steps}${flash()}<p class="mute">이 앱은 대신 신청해 주지 않아요. 공식 앱이나 영업점에서 본인 인증으로 직접 신청해요.</p><button class="btn${done ? " alt" : ""}" data-a="toggleDone:${esc(id)}|${done ? 1 : 0}">${done ? "완료 취소" : "신청했어요"}</button><a class="btn alt" href="#ask">궁금한 점 물어보기</a><p class="mute sm3">출처: ${s.sources.map((x) => esc(x.title)).join(" · ")} (확인일 ${esc(s.verified_at)})</p></main>`;

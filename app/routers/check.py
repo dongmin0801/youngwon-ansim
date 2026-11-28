@@ -1,8 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, StrictBool
 
 from app.core.checker import evaluate
+from app.core.interpret import NO_AI_SUMMARY, PRIVACY_NOTICE, interpret
 from app.deps import Context, ctx, require_service, require_session
+from app.uploads import read_image
 
 router = APIRouter(prefix="/api/check")
 
@@ -39,3 +42,20 @@ def check_answer(body: CheckAnswerIn, c: Context = Depends(ctx)):
     c.store.set_progress(body.session_id, s["id"], "checked")
     return {"found": result.found, "message": result.message,
             "actions": result.actions, "suggested": result.suggested}
+
+
+@router.post("/interpret")
+async def check_interpret(session_id: str = Form(...), service_id: str = Form(...),
+                          file: UploadFile = File(...), c: Context = Depends(ctx)):
+    require_session(c, session_id)
+    s = require_check_service(c, service_id)
+    content = await read_image(file)
+    questions = [{"id": q["id"], "text": q["text"]} for q in s["check_questions"]]
+    if not c.llm.enabled:
+        return {"ai_used": False, "items": [], "summary": NO_AI_SUMMARY,
+                "questions": questions, "privacy_notice": PRIVACY_NOTICE}
+    # LLM 호출은 동기 방식이라 스레드풀에서 돌린다
+    result = await run_in_threadpool(interpret, content, file.content_type, s, c.llm, c.data.whitelist)
+    del content
+    return {"ai_used": True, "items": result.items, "summary": result.summary,
+            "questions": questions, "privacy_notice": PRIVACY_NOTICE}

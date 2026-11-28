@@ -6,15 +6,9 @@ from app.core.qa import WRAP_UP_TEXT, answer
 from app.core.vision import match_step
 from app.deps import Context, ctx, require_service, require_session
 from app.schemas import ChatIn
+from app.uploads import read_image
 
 router = APIRouter(prefix="/api")
-
-MAX_BYTES = 5 * 1024 * 1024
-MAGIC = {
-    "image/png": (b"\x89PNG\r\n\x1a\n",),
-    "image/jpeg": (b"\xff\xd8\xff",),
-    "image/webp": (b"RIFF",),
-}
 
 
 @router.post("/chat")
@@ -46,12 +40,7 @@ async def screenshot(session_id: str = Form(...), service_id: str = Form(...), b
     if guide is None:
         raise HTTPException(404, "이 은행의 신청 안내는 아직 준비 중이에요.")
 
-    content = await file.read(MAX_BYTES + 1)  # 메모리에서만 처리하고 저장하지 않는다
-    if len(content) > MAX_BYTES:
-        raise HTTPException(400, "사진이 너무 커요. 5MB 이하로 올려 주세요.")
-    magic = MAGIC.get(file.content_type or "")
-    if not magic or not content.startswith(magic):
-        raise HTTPException(400, "PNG, JPG, WEBP 사진만 올릴 수 있어요.")
+    content = await read_image(file)
 
     if not c.llm.enabled:
         first = guide["steps"][0]

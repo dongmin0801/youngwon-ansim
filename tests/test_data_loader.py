@@ -44,3 +44,11 @@ def test_kb_demo_guide_has_sources_and_tips():
     guide = data.guides[("KB국민은행", "loan_block")]
     assert guide["tips"] and guide["sources"]
     assert ("예시은행", "loan_block") not in data.guides
+
+
+def test_kb_guide_follows_real_app_screens():
+    guide = load_data(DATA_DIR).guides[("KB국민은행", "loan_block")]
+    texts = " ".join(t for s in guide["steps"] for t in s["key_texts"])
+    assert "보안서비스" in texts and "여신성 금융거래 안심차단 신청" in texts
+    assert "대출+카드 발급 모두차단" in texts
+    assert "금융사기 예방센터" not in " ".join(s["instruction"] for s in guide["steps"])

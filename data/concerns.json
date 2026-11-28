@@ -1,0 +1,10 @@
+[
+  { "id": "identity", "label": "내 이름으로 대출이나 계좌가 만들어질까 봐" },
+  { "id": "transfer", "label": "속아서 돈을 보내게 될까 봐" },
+  { "id": "hacking", "label": "해킹으로 돈이 빠져나갈까 봐" },
+  { "id": "call", "label": "수상한 전화가 올까 봐" },
+  { "id": "sms", "label": "수상한 문자·링크가 올까 봐" },
+  { "id": "leaked", "label": "개인정보가 유출된 것 같아서" },
+  { "id": "emergency", "label": "이미 이상한 일이 생겼어요" },
+  { "id": "unsure", "label": "잘 모르겠어요" }
+]

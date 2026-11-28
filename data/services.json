@@ -58,7 +58,9 @@
       }
     ],
     "verified_at": "2026-11-29",
-    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요"
+    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요",
+    "kind": "prevent",
+    "verify_status": "확인됨"
   },
   {
     "id": "account_block",
@@ -112,7 +114,9 @@
       }
     ],
     "verified_at": "2026-11-29",
-    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요"
+    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요",
+    "kind": "prevent",
+    "verify_status": "확인됨"
   },
   {
     "id": "openbanking_block",
@@ -157,7 +161,9 @@
       }
     ],
     "verified_at": "2026-11-29",
-    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요"
+    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요",
+    "kind": "prevent",
+    "verify_status": "확인됨"
   },
   {
     "id": "delay_transfer",
@@ -196,7 +202,9 @@
       }
     ],
     "verified_at": "2026-11-29",
-    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요"
+    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요",
+    "kind": "prevent",
+    "verify_status": "확인 필요"
   },
   {
     "id": "designated_account",
@@ -235,7 +243,9 @@
       }
     ],
     "verified_at": "2026-11-29",
-    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요"
+    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요",
+    "kind": "prevent",
+    "verify_status": "확인됨"
   },
   {
     "id": "device_designation",
@@ -263,7 +273,9 @@
       }
     ],
     "verified_at": "2026-11-29",
-    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요"
+    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요",
+    "kind": "prevent",
+    "verify_status": "확인 필요"
   },
   {
     "id": "foreign_ip_block",
@@ -291,7 +303,9 @@
       }
     ],
     "verified_at": "2026-11-29",
-    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요"
+    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요",
+    "kind": "prevent",
+    "verify_status": "확인 필요"
   },
   {
     "id": "msafer",
@@ -331,7 +345,17 @@
       }
     ],
     "verified_at": "2026-11-29",
-    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요"
+    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요",
+    "kind": "both",
+    "verify_status": "확인 필요",
+    "check_how": "엠세이퍼(PC)나 PASS 같은 모바일 앱에서 본인 인증 후, 내 이름으로 된 휴대폰 현황을 조회해요.",
+    "check_questions": [
+      {
+        "id": "unknown_phone",
+        "text": "목록에 내가 개통하지 않은 휴대폰이나 회선이 있나요?",
+        "if_yes": "해당 통신사 고객센터에 바로 연락해 명의도용을 알리고, 112(경찰)에 신고하세요."
+      }
+    ]
   },
   {
     "id": "account_stop_all",
@@ -361,7 +385,9 @@
       }
     ],
     "verified_at": "2026-11-29",
-    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요"
+    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요",
+    "kind": "emergency",
+    "verify_status": "확인됨"
   },
   {
     "id": "malware_scan",
@@ -398,6 +424,104 @@
       {
         "title": "경찰청",
         "url": "https://www.police.go.kr"
+      }
+    ],
+    "verified_at": "2026-11-29",
+    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요",
+    "kind": "prevent",
+    "verify_status": "확인됨"
+  },
+  {
+    "id": "account_lookup",
+    "name": "내계좌한눈에 계좌 조회",
+    "easy_name": "내 이름으로 된 계좌 전부 보기",
+    "blocks": "내 이름으로 된 금융회사 계좌를 한 번에 조회해요. 몰래 만들어진 계좌가 없는지 확인할 수 있어요.",
+    "concerns": {
+      "identity": 3,
+      "leaked": 3
+    },
+    "effect": 2,
+    "difficulty": 1,
+    "cost": 0,
+    "kind": "check",
+    "verify_status": "확인됨",
+    "apply_where": [
+      "내계좌한눈에(어카운트인포) 앱",
+      "내계좌한눈에 누리집"
+    ],
+    "how_to_release": "조회 서비스라 해제할 것이 없어요.",
+    "downsides": [
+      "본인 인증이 필요해요."
+    ],
+    "check_how": "내계좌한눈에(어카운트인포) 앱이나 누리집에서 본인 인증 후 내 계좌 목록을 조회해요.",
+    "check_questions": [
+      {
+        "id": "unknown_account",
+        "text": "목록에 내가 만들지 않은 계좌가 있나요?",
+        "if_yes": "해당 금융회사 고객센터에 바로 연락하고, 필요하면 내계좌한눈에서 내 계좌 지급정지를 요청하세요."
+      }
+    ],
+    "faq": [
+      {
+        "q": "조회만 해도 괜찮나요?",
+        "keywords": [
+          "조회",
+          "괜찮"
+        ],
+        "a": "네. 조회는 내 계좌 목록을 보기만 하는 거라 아무것도 바뀌지 않아요."
+      }
+    ],
+    "sources": [
+      {
+        "title": "내계좌한눈에(어카운트인포)",
+        "url": "https://www.payinfo.or.kr"
+      },
+      {
+        "title": "정책브리핑: 주거래 은행에서 안심차단을 신청했다",
+        "url": "https://www.korea.kr/news/reporterView.do?newsId=148974933"
+      }
+    ],
+    "verified_at": "2026-11-29",
+    "_note": "해커톤용 데이터. 발표 전 공식 출처로 재검수 필요"
+  },
+  {
+    "id": "eprivacy",
+    "name": "e프라이버시 클린서비스",
+    "easy_name": "내 정보로 가입된 사이트 찾기",
+    "blocks": "본인 인증을 했던 웹사이트 목록을 확인하고, 안 쓰는 곳은 탈퇴나 개인정보 삭제를 요청할 수 있어요.",
+    "concerns": {
+      "leaked": 3,
+      "identity": 1
+    },
+    "effect": 1,
+    "difficulty": 1,
+    "cost": 0,
+    "kind": "check",
+    "verify_status": "확인 필요",
+    "apply_where": [
+      "e프라이버시 클린서비스 누리집"
+    ],
+    "how_to_release": "조회 서비스라 해제할 것이 없어요.",
+    "downsides": [
+      "사이트마다 탈퇴나 삭제 요청은 따로 해야 해요."
+    ],
+    "check_how": "e프라이버시 클린서비스 누리집에서 본인 인증 후 내가 본인 인증했던 사이트 목록을 조회해요.",
+    "check_questions": [
+      {
+        "id": "unknown_site",
+        "text": "가입한 기억이 없는 사이트가 있나요?",
+        "if_yes": "그 사이트에 탈퇴나 개인정보 삭제를 요청하고, 같은 비밀번호를 쓰던 곳은 비밀번호를 바꾸세요."
+      }
+    ],
+    "faq": [],
+    "sources": [
+      {
+        "title": "e프라이버시 클린서비스",
+        "url": "https://www.eprivacy.go.kr"
+      },
+      {
+        "title": "하나은행 보이스피싱 예방 서비스 안내(2022)",
+        "url": "https://www.kebhana.com/cont/prevent/prevent01/1486257_136447.jsp"
       }
     ],
     "verified_at": "2026-11-29",

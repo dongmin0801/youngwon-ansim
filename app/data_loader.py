@@ -9,6 +9,24 @@ SERVICE_KEYS = {
     "verified_at",
 }
 STEP_KEYS = {"no", "instruction", "screen_hint", "key_texts"}
+KINDS = {"prevent", "check", "both", "emergency"}
+VERIFY_STATUSES = {"확인됨", "확인 필요"}
+
+
+def _validate_v2(svc: dict) -> None:
+    sid = svc["id"]
+    if svc.get("kind") not in KINDS:
+        raise ValueError(f"service {sid!r} has invalid kind {svc.get('kind')!r}")
+    if svc.get("verify_status") not in VERIFY_STATUSES:
+        raise ValueError(f"service {sid!r} has invalid verify_status")
+    if svc["kind"] in ("check", "both"):
+        questions = svc.get("check_questions") or []
+        ids = [q.get("id") for q in questions]
+        if not questions or not svc.get("check_how") or len(ids) != len(set(ids)):
+            raise ValueError(f"check service {sid!r} needs check_how and unique check_questions")
+        for q in questions:
+            if not (q.get("id") and q.get("text") and q.get("if_yes")):
+                raise ValueError(f"check service {sid!r} has an incomplete question")
 
 
 @dataclass
@@ -44,6 +62,7 @@ def load_data(data_dir: Path) -> AppData:
         unknown = set(svc["concerns"]) - concern_ids
         if unknown:
             raise ValueError(f"service {svc['id']!r} has unknown concerns: {sorted(unknown)}")
+        _validate_v2(svc)
         services[svc["id"]] = svc
 
     basic_set = _read(data_dir / "basic_set.json")

@@ -3,7 +3,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, StrictBool
 
 from app.core.checker import evaluate
-from app.core.interpret import NO_AI_SUMMARY, PRIVACY_NOTICE, interpret
+from app.core.interpret import NO_AI_SUMMARY, PRIVACY_NOTICE, demo_interpretation, interpret
 from app.deps import Context, ctx, require_service, require_session
 from app.uploads import read_image
 
@@ -52,10 +52,14 @@ async def check_interpret(session_id: str = Form(...), service_id: str = Form(..
     content = await read_image(file)
     questions = [{"id": q["id"], "text": q["text"]} for q in s["check_questions"]]
     if not c.llm.enabled:
-        return {"ai_used": False, "items": [], "summary": NO_AI_SUMMARY,
+        if c.demo:
+            r = demo_interpretation(c.data.demo.get("interpret", {}).get(s["id"], []))
+            return {"ai_used": False, "demo": True, "items": r.items, "summary": r.summary,
+                    "questions": questions, "privacy_notice": PRIVACY_NOTICE}
+        return {"ai_used": False, "demo": False, "items": [], "summary": NO_AI_SUMMARY,
                 "questions": questions, "privacy_notice": PRIVACY_NOTICE}
     # LLM 호출은 동기 방식이라 스레드풀에서 돌린다
     result = await run_in_threadpool(interpret, content, file.content_type, s, c.llm, c.data.whitelist)
     del content
-    return {"ai_used": True, "items": result.items, "summary": result.summary,
+    return {"ai_used": True, "demo": False, "items": result.items, "summary": result.summary,
             "questions": questions, "privacy_notice": PRIVACY_NOTICE}

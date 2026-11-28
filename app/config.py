@@ -13,6 +13,7 @@ class Settings:
     anthropic_api_key: str | None = None
     openai_api_key: str | None = None
     db_path: str = "anshim.db"
+    demo_mode: bool = False
     data_dir: Path = Path(__file__).resolve().parent.parent / "data"
 
     @classmethod
@@ -24,6 +25,7 @@ class Settings:
             anthropic_api_key=os.getenv("ANTHROPIC_API_KEY"),
             openai_api_key=os.getenv("OPENAI_API_KEY"),
             db_path=os.getenv("DB_PATH", "anshim.db"),
+            demo_mode=os.getenv("DEMO_MODE", "").strip().lower() in ("1", "true", "yes", "on"),
             data_dir=Path(os.getenv("DATA_DIR") or cls.data_dir),
         )
 

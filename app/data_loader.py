@@ -37,6 +37,7 @@ class AppData:
     whitelist: list[str]
     basic_set: list[str]
     guides: dict[tuple[str, str], dict] = field(default_factory=dict)
+    demo: dict = field(default_factory=dict)
 
     def concern_label(self, concern_id: str) -> str:
         for c in self.concerns:
@@ -87,4 +88,5 @@ def load_data(data_dir: Path) -> AppData:
         whitelist=_read(data_dir / "whitelist.json"),
         basic_set=basic_set,
         guides=guides,
+        demo=_read(data_dir / "demo.json") if (data_dir / "demo.json").exists() else {},
     )

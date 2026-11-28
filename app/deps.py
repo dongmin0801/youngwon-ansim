@@ -12,6 +12,7 @@ class Context:
     data: AppData
     store: Store
     llm: LLMClient
+    demo: bool = False
 
 
 def ctx(request: Request) -> Context:

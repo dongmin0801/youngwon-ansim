@@ -3,7 +3,7 @@ from fastapi.concurrency import run_in_threadpool
 
 from app.core.classifier import classify, is_emergency_by_rule
 from app.core.qa import WRAP_UP_TEXT, answer
-from app.core.vision import match_step
+from app.core.vision import demo_match_step, match_step
 from app.deps import Context, ctx, require_service, require_session
 from app.schemas import ChatIn
 from app.uploads import read_image
@@ -43,11 +43,15 @@ async def screenshot(session_id: str = Form(...), service_id: str = Form(...), b
     content = await read_image(file)
 
     if not c.llm.enabled:
+        if c.demo:
+            m = demo_match_step(file.filename or "", guide)
+            return {"step_no": m.step_no, "confidence": m.confidence, "instruction": m.instruction,
+                    "ai_used": False, "demo": True, "steps": guide["steps"]}
         first = guide["steps"][0]
         return {"step_no": None, "confidence": 0.0, "instruction": first["instruction"],
-                "ai_used": False, "steps": guide["steps"]}
+                "ai_used": False, "demo": False, "steps": guide["steps"]}
 
     # LLM 호출은 동기 방식이라 스레드풀에서 돌려 다른 요청(긴급 안내 등)을 막지 않게 한다
     m = await run_in_threadpool(match_step, content, file.content_type, guide, c.llm)
     return {"step_no": m.step_no, "confidence": m.confidence, "instruction": m.instruction,
-            "ai_used": True, "steps": guide["steps"]}
+            "ai_used": True, "demo": False, "steps": guide["steps"]}

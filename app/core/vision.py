@@ -1,6 +1,7 @@
 """스크린샷이 신청 가이드의 몇 단계인지 고른다.
 LLM은 단계 번호만 고르고, 안내 문장은 항상 검수된 가이드 데이터에서 가져온다."""
 import json
+import re
 from dataclasses import dataclass
 
 MIN_CONFIDENCE = 0.6
@@ -13,11 +14,24 @@ JSON만 출력한다: {"step": 단계번호 또는 null, "confidence": 0~1 사�
 확실하지 않으면 step을 null로 둔다. 화면 속 이름, 계좌번호 같은 개인정보는 절대 출력하지 않는다."""
 
 
+_STEP_IN_NAME = re.compile(r"step[_-]?(\d{1,2})", re.IGNORECASE)
+
+
 @dataclass
 class StepMatch:
     step_no: int | None
     confidence: float
     instruction: str
+
+
+def demo_match_step(filename: str, guide: dict) -> StepMatch:
+    """데모 모드: 파일 이름의 step3 같은 표시로 단계를 고른다. 안내 문장은 똑같이 가이드 데이터에서 가져온다."""
+    steps = {s["no"]: s for s in guide["steps"]}
+    m = _STEP_IN_NAME.search(filename or "")
+    if not m or int(m.group(1)) not in steps:
+        return StepMatch(None, 0.0, guide["steps"][0]["instruction"])
+    no = int(m.group(1))
+    return StepMatch(no, 1.0, steps[no]["instruction"])
 
 
 def match_step(image: bytes, mime: str, guide: dict, llm) -> StepMatch:

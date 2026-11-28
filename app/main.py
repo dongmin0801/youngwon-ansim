@@ -17,6 +17,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
         data=load_data(settings.data_dir),
         store=Store(settings.db_path),
         llm=llm or get_llm(settings),
+        demo=settings.demo_mode,
     )
     app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
     for module in (session, recommend, services, ai, check):

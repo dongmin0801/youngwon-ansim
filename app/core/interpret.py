@@ -54,6 +54,12 @@ def _summary(count: int) -> str:
     return f"화면에서 {count}개 항목을 읽었어요. 이 중에 내가 모르는 항목이 있는지 직접 확인해 주세요."
 
 
+def demo_interpretation(items: list[str]) -> Interpretation:
+    """데모 모드: 미리 정해 둔 항목을 실제 해석과 같은 형식 검사를 거쳐 돌려준다."""
+    cleaned = [c for c in (_clean_item(i) for i in items) if c]
+    return Interpretation(cleaned, _summary(len(cleaned)))
+
+
 def interpret(image: bytes, mime: str, service: dict, llm, whitelist: list[str]) -> Interpretation:
     result = llm.complete_json(SYSTEM_PROMPT, f"[조회 서비스]\n{service['name']}", image=(image, mime))
     raw = result.get("items") if isinstance(result, dict) else None

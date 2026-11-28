@@ -1210,3 +1210,18 @@ input[type="text"],
     flex: 1;
   }
 }
+
+/* API 연결 후 추가: 시연용 표시, 현재 단계 강조, 비활성 버튼 */
+.tag.demo {
+  background: #fff4d6;
+  color: #8a5a00;
+}
+ol li.current {
+  background: #eaf6f2;
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+.btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

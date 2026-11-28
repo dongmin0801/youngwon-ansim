@@ -47,7 +47,7 @@ def test_low_scoring_concern_still_gets_one_now_item():
 
 def _svc(sid, cost):
     return {"id": sid, "name": sid, "easy_name": sid, "concerns": {"transfer": 3},
-            "effect": 3, "difficulty": 1, "cost": cost, "downsides": []}
+            "effect": 3, "difficulty": 1, "cost": cost, "downsides": [], "kind": "prevent"}
 
 
 def test_paid_service_ranks_below_equal_free_one():

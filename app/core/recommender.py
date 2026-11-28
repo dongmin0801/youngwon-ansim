@@ -13,6 +13,26 @@ class Recommendation:
     now: list[dict] = field(default_factory=list)
     later: list[dict] = field(default_factory=list)
     not_needed: list[dict] = field(default_factory=list)
+    checks: list[dict] = field(default_factory=list)
+
+
+PREVENT_KINDS = ("prevent", "both")
+CHECK_KINDS = ("check", "both")
+
+
+def _check_item(service: dict) -> dict:
+    return {"id": service["id"], "name": service["name"], "easy_name": service["easy_name"],
+            "check_how": service["check_how"]}
+
+
+def _checks(data: AppData, concern_ids: list[str]) -> list[dict]:
+    pool = [s for _, s in sorted(data.services.items()) if s["kind"] in CHECK_KINDS]
+    if not concern_ids:
+        return [_check_item(s) for s in pool]
+    scored = [(max((s["concerns"].get(c, 0) for c in concern_ids), default=0), s) for s in pool]
+    scored = [x for x in scored if x[0] > 0]
+    scored.sort(key=lambda x: (-x[0], x[1]["id"]))
+    return [_check_item(s) for _, s in scored]
 
 
 def _score(service: dict, concern_ids: list[str]) -> int | None:
@@ -46,13 +66,15 @@ def recommend(data: AppData, concern_ids: list[str]) -> Recommendation:
     real = [c for c in concern_ids if c not in ("unsure", "emergency")]
     if not real:
         now_ids = data.basic_set[:NOW_MAX]
-        rest = [s for sid, s in sorted(data.services.items()) if sid not in now_ids]
+        rest = [s for sid, s in sorted(data.services.items())
+                if sid not in now_ids and s["kind"] in PREVENT_KINDS]
         return Recommendation(
             now=[_item(data, data.services[sid], []) for sid in now_ids],
             later=[_item(data, s, []) for s in rest],
+            checks=_checks(data, []),
         )
 
-    scored = [(s, _score(s, real)) for _, s in sorted(data.services.items())]
+    scored = [(s, _score(s, real)) for _, s in sorted(data.services.items()) if s["kind"] in PREVENT_KINDS]
     relevant = sorted([x for x in scored if x[1] is not None], key=lambda x: (-x[1], x[0]["id"]))
     now = [s for s, sc in relevant if sc >= NOW_THRESHOLD][:NOW_MAX]
     if not now and relevant:
@@ -63,4 +85,5 @@ def recommend(data: AppData, concern_ids: list[str]) -> Recommendation:
         later=[_item(data, s, real) for s in later],
         not_needed=[{"id": s["id"], "name": s["name"], "easy_name": s["easy_name"], "why": NOT_NEEDED_WHY}
                     for s, sc in scored if sc is None],
+        checks=_checks(data, real),
     )

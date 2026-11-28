@@ -6,7 +6,8 @@ router = APIRouter(prefix="/api")
 
 
 def _brief(s: dict) -> dict:
-    return {"id": s["id"], "name": s["name"], "easy_name": s["easy_name"], "blocks": s["blocks"]}
+    return {"id": s["id"], "name": s["name"], "easy_name": s["easy_name"], "blocks": s["blocks"],
+            "kind": s["kind"]}
 
 
 @router.get("/services")

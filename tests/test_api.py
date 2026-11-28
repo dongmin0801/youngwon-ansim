@@ -63,13 +63,13 @@ def test_service_detail_and_404(client):
 
 
 def test_guide_and_unknown_bank(client):
-    g = client.get("/api/services/loan_block/guide", params={"bank": "예시은행"}).json()
+    g = client.get("/api/services/loan_block/guide", params={"bank": "KB국민은행"}).json()
     assert g["steps"][0]["no"] == 1
     assert client.get("/api/services/loan_block/guide", params={"bank": "없는은행"}).status_code == 404
 
 
 def test_guide_banks_listed(client):
-    assert "예시은행" in client.get("/api/services/loan_block/guide/banks").json()
+    assert "KB국민은행" in client.get("/api/services/loan_block/guide/banks").json()
 
 
 def test_progress_unknown_service_is_404(client, sid):

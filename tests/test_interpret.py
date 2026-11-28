@@ -71,7 +71,7 @@ def test_route_rejects_wav_disguised_as_webp(client, sid):
 
 def test_screenshot_route_also_rejects_wav_disguised_as_webp(client, sid):
     wav = b"RIFF\x24\x00\x00\x00WAVEfmt " + b"0" * 40
-    r = client.post("/api/screenshot", data={"session_id": sid, "service_id": "loan_block", "bank": "예시은행"},
+    r = client.post("/api/screenshot", data={"session_id": sid, "service_id": "loan_block", "bank": "KB국민은행"},
                     files={"file": ("s.webp", wav, "image/webp")})
     assert r.status_code == 400
 

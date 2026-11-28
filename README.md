@@ -100,7 +100,7 @@ curl -s "localhost:8000/api/summary?session_id=$SID"
 ## 발표 전 꼭 할 일
 
 - [ ] `services.json` 내용을 공식 출처로 다시 확인 (`verify_status: 확인 필요` 항목 먼저)
-- [ ] `guides/예시은행__loan_block.json`을 실제 은행 화면 기준으로 교체 (캡처 속 개인정보는 가리기)
+- [ ] `guides/KB국민은행__loan_block.json`의 메뉴 경로와 `key_texts`를 실제 KB스타뱅킹 화면으로 확인 (캡처 속 개인정보는 가리기)
 - [ ] LLM 키를 넣고 질문·스크린샷 기능을 한 번씩 실제로 확인
 
 ## 구조

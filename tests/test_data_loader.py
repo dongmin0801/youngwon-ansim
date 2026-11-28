@@ -22,7 +22,7 @@ def test_load_real_data():
         assert set(svc["concerns"]) <= concern_ids, sid
     for sid in data.basic_set:
         assert sid in data.services
-    guide = data.guides[("예시은행", "loan_block")]
+    guide = data.guides[("KB국민은행", "loan_block")]
     assert len(guide["steps"]) >= 3
     for step in guide["steps"]:
         assert {"no", "instruction", "screen_hint", "key_texts"} <= set(step)
@@ -37,3 +37,10 @@ def test_invalid_service_raises(tmp_path):
     (tmp_path / "services.json").write_text(json.dumps([{"id": "x"}]), encoding="utf-8")
     with pytest.raises(ValueError):
         load_data(tmp_path)
+
+
+def test_kb_demo_guide_has_sources_and_tips():
+    data = load_data(DATA_DIR)
+    guide = data.guides[("KB국민은행", "loan_block")]
+    assert guide["tips"] and guide["sources"]
+    assert ("예시은행", "loan_block") not in data.guides

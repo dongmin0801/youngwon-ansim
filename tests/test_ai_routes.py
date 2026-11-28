@@ -8,7 +8,7 @@ from tests.conftest import FakeLLM
 
 DATA = load_data(Path(__file__).resolve().parent.parent / "data")
 LOAN = DATA.services["loan_block"]
-GUIDE = DATA.guides[("예시은행", "loan_block")]
+GUIDE = DATA.guides[("KB국민은행", "loan_block")]
 NONE = LLMClient("none", "", None)
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 100
 
@@ -86,7 +86,7 @@ def test_vision_garbage_confidence_is_low_confidence():
 
 def _upload(client, sid, content=PNG, mime="image/png"):
     return client.post("/api/screenshot",
-                       data={"session_id": sid, "service_id": "loan_block", "bank": "예시은행"},
+                       data={"session_id": sid, "service_id": "loan_block", "bank": "KB국민은행"},
                        files={"file": ("s.png", content, mime)})
 
 

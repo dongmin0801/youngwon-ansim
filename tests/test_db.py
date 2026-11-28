@@ -35,5 +35,5 @@ def test_question_count_ignores_spacing_and_punctuation(store):
 
 def test_save_choice_roundtrip(store):
     sid = store.create_session()
-    store.save_choice(sid, ["identity"], "예시은행")
-    assert store.get_choice(sid) == (["identity"], "예시은행")
+    store.save_choice(sid, ["identity"], "KB국민은행")
+    assert store.get_choice(sid) == (["identity"], "KB국민은행")

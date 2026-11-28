@@ -7,7 +7,7 @@ import threading
 import uuid
 from datetime import datetime, timezone
 
-STATUSES = {"recommended", "started", "done", "skipped"}
+STATUSES = {"recommended", "started", "done", "skipped", "checked"}
 _STRIP = re.compile(r"[\s\W_]+")
 
 SCHEMA = """

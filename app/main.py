@@ -7,7 +7,7 @@ from app.core.ai_gateway import LLMClient, get_llm
 from app.data_loader import load_data
 from app.db import Store
 from app.deps import Context
-from app.routers import ai, recommend, services, session
+from app.routers import ai, check, recommend, services, session
 
 
 def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -> FastAPI:
@@ -19,7 +19,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
         llm=llm or get_llm(settings),
     )
     app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-    for module in (session, recommend, services, ai):
+    for module in (session, recommend, services, ai, check):
         app.include_router(module.router)
 
     @app.get("/health")

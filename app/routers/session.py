@@ -29,13 +29,18 @@ def set_progress(body: ProgressIn, c: Context = Depends(ctx)):
 def summary(session_id: str, c: Context = Depends(ctx)):
     require_session(c, session_id)
     progress = c.store.get_progress(session_id)
-    done = [sid for sid, st in sorted(progress.items()) if st == "done"]
-    protected = [{"id": sid, "name": c.data.services[sid]["name"], "blocks": c.data.services[sid]["blocks"]}
-                 for sid in done if sid in c.data.services]
-    remaining = len(c.data.services) - len(protected)
+    def with_status(status: str) -> list[dict]:
+        return [c.data.services[sid] for sid, st in sorted(progress.items())
+                if st == status and sid in c.data.services]
+
+    protected = [{"id": s["id"], "name": s["name"], "blocks": s["blocks"]}
+                 for s in with_status("done") if s["kind"] in ("prevent", "both")]
+    checked = [{"id": s["id"], "name": s["name"]} for s in with_status("checked")]
+    preventable = [s for s in c.data.services.values() if s["kind"] in ("prevent", "both")]
+    remaining = len(preventable) - len(protected)
     if protected:
         message = f"지금 {len(protected)}가지 보호 장치로 대표적인 피해 유형에 대비하고 있어요. 지금은 충분히 하셨어요."
     else:
         message = "아직 켠 보호 장치가 없어요. 추천 항목 하나부터 시작해 보세요."
-    return {"protected": protected, "remaining": remaining,
+    return {"protected": protected, "checked": checked, "remaining": remaining,
             "message": sanitize(message, c.data.whitelist)}

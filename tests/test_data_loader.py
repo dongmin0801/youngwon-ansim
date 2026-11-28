@@ -52,3 +52,10 @@ def test_kb_guide_follows_real_app_screens():
     assert "보안서비스" in texts and "여신성 금융거래 안심차단 신청" in texts
     assert "대출+카드 발급 모두차단" in texts
     assert "금융사기 예방센터" not in " ".join(s["instruction"] for s in guide["steps"])
+
+
+def test_kb_guide_has_only_verified_steps():
+    guide = load_data(DATA_DIR).guides[("KB국민은행", "loan_block")]
+    assert [s["no"] for s in guide["steps"]] == [1, 2, 3, 4, 5, 6, 7]
+    assert all(s["key_texts"] for s in guide["steps"])
+    assert any("인증번호" in t for t in guide["tips"])

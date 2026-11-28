@@ -67,3 +67,18 @@ def test_checking_a_both_service_does_not_count_as_protection(client, sid):
     summary = client.get("/api/summary", params={"session_id": sid}).json()
     assert "msafer" in [p["id"] for p in summary["checked"]]
     assert "msafer" not in [p["id"] for p in summary["protected"]]
+
+
+def test_check_after_turning_on_both_service_keeps_protection(client, sid):
+    client.patch("/api/progress", json={"session_id": sid, "service_id": "msafer", "status": "done"})
+    _answer(client, sid, "msafer", {"unknown_phone": False})
+    summary = client.get("/api/summary", params={"session_id": sid}).json()
+    assert "msafer" in [p["id"] for p in summary["protected"]]
+    assert "msafer" in [p["id"] for p in summary["checked"]]
+
+
+def test_turning_on_after_check_keeps_checked(client, sid):
+    _answer(client, sid, "msafer", {"unknown_phone": False})
+    client.patch("/api/progress", json={"session_id": sid, "service_id": "msafer", "status": "done"})
+    summary = client.get("/api/summary", params={"session_id": sid}).json()
+    assert "msafer" in [p["id"] for p in summary["checked"]]

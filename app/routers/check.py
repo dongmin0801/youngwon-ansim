@@ -39,7 +39,7 @@ def check_answer(body: CheckAnswerIn, c: Context = Depends(ctx)):
     if set(body.answers) != expected:
         raise HTTPException(422, f"모든 질문에 답해 주세요: {sorted(expected)}")
     result = evaluate(s, body.answers, c.data)
-    c.store.set_progress(body.session_id, s["id"], "checked")
+    c.store.mark_checked(body.session_id, s["id"])
     return {"found": result.found, "message": result.message,
             "actions": result.actions, "suggested": result.suggested}
 

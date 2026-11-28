@@ -35,7 +35,8 @@ def summary(session_id: str, c: Context = Depends(ctx)):
 
     protected = [{"id": s["id"], "name": s["name"], "blocks": s["blocks"]}
                  for s in with_status("done") if s["kind"] in ("prevent", "both")]
-    checked = [{"id": s["id"], "name": s["name"]} for s in with_status("checked")]
+    checked = [{"id": sid, "name": c.data.services[sid]["name"]}
+               for sid in c.store.get_checked(session_id) if sid in c.data.services]
     preventable = [s for s in c.data.services.values() if s["kind"] in ("prevent", "both")]
     remaining = len(preventable) - len(protected)
     if protected:

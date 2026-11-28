@@ -7,7 +7,7 @@ import threading
 import uuid
 from datetime import datetime, timezone
 
-STATUSES = {"recommended", "started", "done", "skipped", "checked"}
+STATUSES = {"recommended", "started", "done", "skipped"}
 _STRIP = re.compile(r"[\s\W_]+")
 
 SCHEMA = """
@@ -15,6 +15,9 @@ CREATE TABLE IF NOT EXISTS sessions (
   id TEXT PRIMARY KEY, concerns TEXT, bank TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS progress (
   session_id TEXT, service_id TEXT, status TEXT, updated_at TEXT,
+  PRIMARY KEY (session_id, service_id));
+CREATE TABLE IF NOT EXISTS checks (
+  session_id TEXT, service_id TEXT, checked_at TEXT,
   PRIMARY KEY (session_id, service_id));
 CREATE TABLE IF NOT EXISTS question_counts (
   session_id TEXT, topic_hash TEXT, count INTEGER,
@@ -65,6 +68,16 @@ class Store:
 
     def get_progress(self, sid: str) -> dict[str, str]:
         return dict(self._exec("SELECT service_id, status FROM progress WHERE session_id = ?", (sid,)))
+
+    def mark_checked(self, sid: str, service_id: str) -> None:
+        # 점검 기록은 진행 상태와 따로 둔다. 점검이 "켜 둔 보호 장치" 상태를 덮어쓰지 않게 하기 위해서다.
+        self._exec("INSERT INTO checks (session_id, service_id, checked_at) VALUES (?, ?, ?) "
+                   "ON CONFLICT(session_id, service_id) DO UPDATE SET checked_at = excluded.checked_at",
+                   (sid, service_id, _now()))
+
+    def get_checked(self, sid: str) -> list[str]:
+        return [r[0] for r in self._exec(
+            "SELECT service_id FROM checks WHERE session_id = ? ORDER BY service_id", (sid,))]
 
     def bump_question(self, sid: str, question: str) -> int:
         key = hashlib.sha1(_STRIP.sub("", question.lower()).encode()).hexdigest()

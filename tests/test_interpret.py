@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from app.core.interpret import NEUTRAL_SUMMARY, interpret
+from app.core.interpret import interpret
 from app.data_loader import load_data
 from tests.conftest import FakeLLM
 
@@ -19,12 +19,12 @@ def test_numbers_are_removed_from_items():
 
 def test_verdict_in_summary_is_replaced():
     llm = FakeLLM(json_result={"items": ["SKT 휴대폰 1대"], "summary": "사기입니다. 바로 신고하세요."})
-    assert interpret(PNG, "image/png", MSAFER, llm, WL).summary == NEUTRAL_SUMMARY
+    assert "사기" not in interpret(PNG, "image/png", MSAFER, llm, WL).summary
 
 
 def test_safe_claim_in_summary_is_replaced():
     llm = FakeLLM(json_result={"items": [], "summary": "모두 정상이라 안전합니다."})
-    assert interpret(PNG, "image/png", MSAFER, llm, WL).summary == NEUTRAL_SUMMARY
+    assert "안전" not in interpret(PNG, "image/png", MSAFER, llm, WL).summary
 
 
 def test_broken_llm_output_gives_empty_items():
@@ -74,3 +74,40 @@ def test_screenshot_route_also_rejects_wav_disguised_as_webp(client, sid):
     r = client.post("/api/screenshot", data={"session_id": sid, "service_id": "loan_block", "bank": "예시은행"},
                     files={"file": ("s.webp", wav, "image/webp")})
     assert r.status_code == 400
+
+
+# --- 리뷰 수정: 이름 유출, 판정 문구, 고정 요약 ---
+import pytest
+
+
+@pytest.mark.parametrize("item", [
+    "홍길동 명의 KT 휴대폰 1대",
+    "김철수님 SKT 010-****-5678",
+    "홍길동 휴대폰 1대",
+    "명의도용이 확인된 KT 휴대폰 1대",
+])
+def test_items_with_names_or_free_text_are_dropped(item):
+    llm = FakeLLM(json_result={"items": [item], "summary": "x"})
+    assert interpret(PNG, "image/png", MSAFER, llm, WL).items == []
+
+
+@pytest.mark.parametrize("item,expected", [
+    ("KT 휴대폰 1대", "KT 휴대폰 1대"),
+    ("SK텔레콤 휴대폰 2대", "SK텔레콤 휴대폰 2대"),
+    ("국민은행 입출금 계좌 2개", "국민은행 입출금 계좌 2개"),
+])
+def test_well_formed_items_are_kept(item, expected):
+    llm = FakeLLM(json_result={"items": [item], "summary": "x"})
+    assert interpret(PNG, "image/png", MSAFER, llm, WL).items == [expected]
+
+
+@pytest.mark.parametrize("summary", [
+    "홍길동님 명의로 2대가 있어요",
+    "이상 없어요. 걱정하지 않으셔도 괜찮아요.",
+    "명의도용이 확인됐어요. 위험해요.",
+])
+def test_llm_summary_is_never_passed_through(summary):
+    llm = FakeLLM(json_result={"items": ["KT 휴대폰 1대"], "summary": summary})
+    out = interpret(PNG, "image/png", MSAFER, llm, WL).summary
+    assert summary not in out and "홍길동" not in out
+    assert "1개" in out

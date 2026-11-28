@@ -1,0 +1,71 @@
+"""검수된 JSON 데이터를 읽어 검증한다. 금융 정보는 이 데이터에서만 나온다."""
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+SERVICE_KEYS = {
+    "id", "name", "easy_name", "blocks", "concerns", "effect", "difficulty",
+    "cost", "apply_where", "how_to_release", "downsides", "faq", "sources",
+    "verified_at",
+}
+STEP_KEYS = {"no", "instruction", "screen_hint", "key_texts"}
+
+
+@dataclass
+class AppData:
+    concerns: list[dict]
+    services: dict[str, dict]
+    emergency: dict
+    whitelist: list[str]
+    basic_set: list[str]
+    guides: dict[tuple[str, str], dict] = field(default_factory=dict)
+
+    def concern_label(self, concern_id: str) -> str:
+        for c in self.concerns:
+            if c["id"] == concern_id:
+                return c["label"]
+        return concern_id
+
+
+def _read(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_data(data_dir: Path) -> AppData:
+    data_dir = Path(data_dir)
+    concerns = _read(data_dir / "concerns.json")
+    concern_ids = {c["id"] for c in concerns}
+
+    services: dict[str, dict] = {}
+    for svc in _read(data_dir / "services.json"):
+        missing = SERVICE_KEYS - set(svc)
+        if missing:
+            raise ValueError(f"service {svc.get('id')!r} missing keys: {sorted(missing)}")
+        unknown = set(svc["concerns"]) - concern_ids
+        if unknown:
+            raise ValueError(f"service {svc['id']!r} has unknown concerns: {sorted(unknown)}")
+        services[svc["id"]] = svc
+
+    basic_set = _read(data_dir / "basic_set.json")
+    for sid in basic_set:
+        if sid not in services:
+            raise ValueError(f"basic_set references unknown service {sid!r}")
+
+    guides: dict[tuple[str, str], dict] = {}
+    for path in sorted((data_dir / "guides").glob("*.json")):
+        guide = _read(path)
+        if guide["service_id"] not in services:
+            raise ValueError(f"guide {path.name} references unknown service")
+        for step in guide["steps"]:
+            if STEP_KEYS - set(step):
+                raise ValueError(f"guide {path.name} step missing keys")
+        guides[(guide["bank"], guide["service_id"])] = guide
+
+    return AppData(
+        concerns=concerns,
+        services=services,
+        emergency=_read(data_dir / "emergency.json"),
+        whitelist=_read(data_dir / "whitelist.json"),
+        basic_set=basic_set,
+        guides=guides,
+    )

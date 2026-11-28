@@ -116,3 +116,27 @@ def test_screenshot_unknown_bank_is_404(client, sid):
                     data={"session_id": sid, "service_id": "loan_block", "bank": "없는은행"},
                     files={"file": ("s.png", PNG, "image/png")})
     assert r.status_code == 404
+
+
+# --- 리뷰 수정: 채팅 LLM 긴급 판별, 스크린샷 스레드풀 ---
+
+def test_chat_uses_llm_emergency_when_no_rule_matches(make_client):
+    c = make_client(FakeLLM(text="일반 답변", json_result={"concern_ids": [], "is_emergency": True}))
+    s = c.post("/api/session").json()["session_id"]
+    r = c.post("/api/chat", json={"session_id": s, "message": "누가 시키는 대로 지금 하고 있어요"}).json()
+    assert r["mode"] == "emergency"
+
+
+def test_screenshot_vision_runs_in_threadpool(make_client, monkeypatch):
+    import app.routers.ai as ai_router
+    calls = []
+
+    async def fake_pool(fn, *args, **kwargs):
+        calls.append(fn.__name__)
+        return fn(*args, **kwargs)
+
+    monkeypatch.setattr(ai_router, "run_in_threadpool", fake_pool, raising=False)
+    c = make_client(FakeLLM(json_result={"step": 1, "confidence": 0.9}))
+    s = c.post("/api/session").json()["session_id"]
+    assert _upload(c, s).status_code == 200
+    assert calls == ["match_step"]

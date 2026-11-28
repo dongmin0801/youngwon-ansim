@@ -59,3 +59,24 @@ def test_kb_guide_has_only_verified_steps():
     assert [s["no"] for s in guide["steps"]] == [1, 2, 3, 4, 5, 6, 7]
     assert all(s["key_texts"] for s in guide["steps"])
     assert any("인증번호" in t for t in guide["tips"])
+
+
+def test_kb_guide_steps_have_existing_safe_images():
+    import re
+    guide = load_data(DATA_DIR).guides[("KB국민은행", "loan_block")]
+    assets = DATA_DIR.parent.parent / "frontend" / "assets"
+    for step in guide["steps"]:
+        image = step["image"]
+        assert re.fullmatch(r"[a-z0-9_/]+\.webp", image), image  # 경로 조작 방지
+        assert (assets / image).is_file(), image
+
+
+def test_guide_image_path_is_validated(tmp_path):
+    import shutil
+    shutil.copytree(DATA_DIR, tmp_path / "data")
+    p = tmp_path / "data" / "guides" / "KB국민은행__loan_block.json"
+    g = json.loads(p.read_text(encoding="utf-8"))
+    g["steps"][0]["image"] = "../../etc/passwd"
+    p.write_text(json.dumps(g, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_data(tmp_path / "data")

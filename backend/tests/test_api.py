@@ -98,3 +98,11 @@ def test_rerecommend_does_not_revert_done(client, sid):
 
 def test_emergency_endpoint_hides_trigger_list(client):
     assert "triggers" not in client.get("/api/emergency").json()
+
+
+def test_services_catalog_items_carry_kind(client):
+    groups = client.get("/api/services").json()
+    items = [s for g in groups for s in g["services"]]
+    assert all(s["kind"] in {"prevent", "check", "both", "emergency"} for s in items)
+    stop = [s for s in items if s["id"] == "account_stop_all"]
+    assert stop and stop[0]["kind"] == "emergency"

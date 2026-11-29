@@ -35,5 +35,19 @@ DEMO_MODE=1 uvicorn app.main:app --reload     # LLM 키 없이 시연용으로 �
 - 첫 화면에 "이 앱은 송금·인증번호·계좌번호를 요구하지 않아요" 문구를 고정으로 보여 주세요.
 - KB 신청 화면 캡처는 `kb_step1.png` ~ `kb_step7.png`로 노트북에 저장해 두고, 시연 중 업로드할 때 고릅니다. 캡처 파일은 저장소에 올리지 마세요.
 
+## 배포 (Render, 무료)
+
+백엔드 하나가 API와 화면(`frontend/`)을 함께 내보내서, 주소 하나로 다른 사람 컴퓨터에서도 열려요. 설정은 `render.yaml`에 있어요.
+
+1. https://render.com 에 GitHub 계정으로 가입
+2. 대시보드 **New → Blueprint** → 이 레포 선택 → **Apply**
+3. 몇 분 뒤 나오는 `https://youngwon-ansim.onrender.com` 같은 주소를 공유
+
+- 데모 모드(`DEMO_MODE=1`)로 동작해서 LLM 키가 필요 없어요.
+- 무료 서버는 15분쯤 안 쓰면 잠들어서, 다음 첫 접속은 30초~1분 걸려요. 시연 직전에 한 번 열어 두세요.
+- 저장 데이터(세션·진행 상태)는 서버가 다시 시작되면 지워져요.
+- `main`에 push하면 자동으로 다시 배포돼요.
+- 로컬에서도 백엔드만 켜고 http://localhost:8000 을 열면 같은 방식으로 볼 수 있어요.
+
 ## 문서
 - 기획·설계 기록: `backend/docs/superpowers/`

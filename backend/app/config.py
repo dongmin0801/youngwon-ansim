@@ -15,6 +15,8 @@ class Settings:
     db_path: str = "anshim.db"
     demo_mode: bool = False
     data_dir: Path = Path(__file__).resolve().parent.parent / "data"
+    # 배포 시 백엔드가 함께 내보내는 프론트 폴더. 없으면 API만 연다.
+    frontend_dir: Path = Path(__file__).resolve().parents[2] / "frontend"
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -27,6 +29,7 @@ class Settings:
             db_path=os.getenv("DB_PATH", "anshim.db"),
             demo_mode=os.getenv("DEMO_MODE", "").strip().lower() in ("1", "true", "yes", "on"),
             data_dir=Path(os.getenv("DATA_DIR") or cls.data_dir),
+            frontend_dir=Path(os.getenv("FRONTEND_DIR") or cls.frontend_dir),
         )
 
     @property

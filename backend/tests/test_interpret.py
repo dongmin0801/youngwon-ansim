@@ -111,3 +111,40 @@ def test_llm_summary_is_never_passed_through(summary):
     out = interpret(PNG, "image/png", MSAFER, llm, WL).summary
     assert summary not in out and "홍길동" not in out
     assert "1개" in out
+
+
+# --- KB 전체계좌조회 화면처럼 '예금·적금', '외화·골드'로 묶어 보여 주는 경우 ---
+LOOKUP = DATA.services["account_lookup"]
+
+
+@pytest.mark.parametrize("item,expected", [
+    ("KB국민은행 예금·적금 계좌 1개", "KB국민은행 예금·적금 계좌 1개"),
+    ("KB국민은행 예금·적금 1개", "KB국민은행 예금·적금 계좌 1개"),
+    ("KB국민은행 예금/적금 계좌 1개", "KB국민은행 예금·적금 계좌 1개"),
+    ("KB국민은행 외화 계좌 1개", "KB국민은행 외화 계좌 1개"),
+    ("KB국민은행 외화·골드 1개", "KB국민은행 외화 계좌 1개"),
+    ("KB증권 증권 계좌 1개", "KB증권 증권 계좌 1개"),
+])
+def test_grouped_account_kinds_are_normalized(item, expected):
+    llm = FakeLLM(json_result={"is_lookup": True, "items": [item]})
+    assert interpret(PNG, "image/png", LOOKUP, llm, WL).items == [expected]
+
+
+@pytest.mark.parametrize("item", [
+    "KB국민은행 KB나라사랑우대통장 1개",   # 상품명은 종류 목록에 없어 빠진다
+    "KB국민은행 홍길동 통장 1개",
+    "KB국민은행 939302-01-364821 1개",
+])
+def test_product_names_people_and_numbers_are_still_dropped(item):
+    llm = FakeLLM(json_result={"is_lookup": True, "items": [item]})
+    assert interpret(PNG, "image/png", LOOKUP, llm, WL).items == []
+
+
+def test_not_a_lookup_screen_gets_its_own_message():
+    r = interpret(PNG, "image/png", LOOKUP, FakeLLM(json_result={"is_lookup": False, "items": []}), WL)
+    assert r.items == [] and "조회 결과 화면이 아닌 것 같아요" in r.summary
+
+
+def test_lookup_screen_with_nothing_presentable_says_so():
+    r = interpret(PNG, "image/png", LOOKUP, FakeLLM(json_result={"is_lookup": True, "items": ["알 수 없는 것"]}), WL)
+    assert r.items == [] and "조회 화면은 맞지만" in r.summary

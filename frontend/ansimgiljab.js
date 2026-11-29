@@ -1,7 +1,11 @@
 /* 안심길잡이 프론트: 화면 구조는 시안 그대로, 데이터는 모두 백엔드 API에서 받는다.
- * 서버 주소 바꾸기: 페이지 주소 뒤에 ?api=http://서버주소:8000 */
+ * 서버 주소 바꾸기: 페이지 주소 뒤에 ?api=http://서버주소:8000
+ * 기본값: 로컬 개발 서버(5173)나 파일로 열면 http://localhost:8000,
+ * 백엔드가 화면을 함께 내보내는 배포 환경에서는 같은 주소를 쓴다. */
 const { createApi, esc } = window.AnsimAPI;
-const API_BASE = new URLSearchParams(location.search).get("api") || "http://localhost:8000";
+const SAME_ORIGIN = location.protocol.startsWith("http") && location.port !== "5173";
+const API_BASE =
+  new URLSearchParams(location.search).get("api") || (SAME_ORIGIN ? location.origin : "http://localhost:8000");
 const api = createApi(API_BASE);
 const BANK = "KB국민은행"; // 시연용 신청 가이드가 있는 은행
 

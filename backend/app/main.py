@@ -1,6 +1,7 @@
 """안심길잡이 API 서버. 실행: uvicorn app.main:app --reload"""
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.config import Settings
 from app.core.ai_gateway import LLMClient, get_llm
@@ -26,6 +27,10 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     @app.get("/health")
     def health():
         return {"status": "ok"}
+
+    # API 경로를 먼저 등록하고, 나머지 주소는 프론트 화면 파일로 응답한다(배포용).
+    if settings.frontend_dir.is_dir():
+        app.mount("/", StaticFiles(directory=settings.frontend_dir, html=True), name="frontend")
 
     return app
 
